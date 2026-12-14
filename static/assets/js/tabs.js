@@ -225,37 +225,6 @@ function reload() {
   }
 }
 
-function popoutTab() {
-  const activeIframe = document.querySelector("#frame-container iframe.active");
-  if (!activeIframe) {
-    console.error("No active iframe found");
-    return;
-  }
-
-  const newWindow = window.open("about:blank", "_blank");
-  if (!newWindow) return;
-
-  const cloakName = store.get("name") || "My Drive - Google Drive";
-  const cloakIcon = store.get("icon") || "https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png";
-
-  newWindow.document.title = (window.laceTitle || addressBar.laceKeywords)(cloakName);
-
-  const link = newWindow.document.createElement("link");
-  link.rel = "icon";
-  link.href = absoluteUrl(encodeURI(cloakIcon));
-  newWindow.document.head.appendChild(link);
-
-  const newIframe = newWindow.document.createElement("iframe");
-  const style = newIframe.style;
-  style.position = "fixed";
-  style.top = style.bottom = style.left = style.right = 0;
-  style.border = style.outline = "none";
-  style.width = style.height = "100%";
-  newIframe.src = activeIframe.src;
-
-  newWindow.document.body.appendChild(newIframe);
-}
-
 function toggleDevTools() {
   const activeIframe = document.querySelector("#frame-container iframe.active");
   if (!activeIframe) {
@@ -511,13 +480,6 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const title = newIframe.contentDocument?.title;
         tabTitle.textContent = addressBar.laceKeywords(page ? page.title : title && title.length > 1 ? title : "New Tab");
-
-        newIframe.contentWindow.open = url => {
-          const blank = !url || url === "about:blank";
-          const target = blank ? null : realDestinationOf(String(url), realUrlOf(newIframe));
-          const proxyUrl = blank ? null : window.__mkurl ? window.__mkurl(target) : `/uv/${__uv$config.encodeUrl(target)}`;
-          return createNewTab(proxyUrl).contentWindow;
-        };
 
         const formProto = newIframe.contentWindow.HTMLFormElement.prototype;
         for (const method of ["submit", "requestSubmit"]) {

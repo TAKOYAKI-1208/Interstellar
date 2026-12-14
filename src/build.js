@@ -873,17 +873,16 @@ function applySwLocalRenames(source, renames) {
 // Two shapes: window.X property assignments, and bare function identifiers (def/call/reference).
 const INLINE_HANDLER_WINDOW = { "launcher.js": ["bar", "category"] };
 const INLINE_HANDLER_FUNCS = {
-  "tabs.js": ["goHome", "goBack", "goForward", "reload", "popoutTab", "toggleDevTools", "toggleFullscreen"],
-  "settings.js": ["toggleAB", "changeEngine", "exportSaveData", "importSaveData", "openAboutBlank"],
+  "tabs.js": ["goHome", "goBack", "goForward", "reload", "toggleDevTools", "toggleFullscreen"],
+  "settings.js": ["changeEngine", "exportSaveData", "importSaveData"],
   "search.js": ["openUrl"],
   "launcher.js": ["openUrl"],
 };
 const INLINE_HANDLER_ATTR = /(\son(?:keyup|change|click)\s*=\s*")([A-Za-z_$][\w$]*)(\s*\()/gi;
-// window.bar/category (2) + tabs.js funcs (9) + settings.js funcs (6) + search openUrl (1) + launcher openUrl (1).
-const INLINE_HANDLER_JS_COUNT = 19;
-// onkeyup/onchange (6) + onclick: tabs (7) + settings (2) + 404 openUrl (1).
-// openAboutBlank stays in settings.js but no longer has an inline caller in HTML.
-const INLINE_HANDLER_HTML_COUNT = 16;
+// window.bar/category (2) + tabs.js funcs (6) + settings.js funcs (3) + search openUrl (1) + launcher openUrl (1).
+const INLINE_HANDLER_JS_COUNT = 16;
+// onkeyup/onchange (6) + onclick: tabs (6) + settings (1) + 404 openUrl (1).
+const INLINE_HANDLER_HTML_COUNT = 14;
 
 function createHandlerRenames() {
   const names = [...new Set([...Object.values(INLINE_HANDLER_WINDOW).flat(), ...Object.values(INLINE_HANDLER_FUNCS).flat()])];
@@ -1854,7 +1853,7 @@ async function verifyBuild({ manifest, specs, emitted, references, distJsFiles, 
 }
 
 // CDN stylesheets own the fa/material names; rc- ids reach gsap.to(), not a selector call.
-const SELECTOR_KEEP = [/^fa$|^fas$|^far$|^fab$|^fa-/, /^material-symbols/, /^adsbygoogle$/, /^rc-/];
+const SELECTOR_KEEP = [/^fa$|^fas$|^far$|^fab$|^fa-/, /^material-symbols/, /^rc-/];
 
 function isKeptSelector(name) {
   return SELECTOR_KEEP.some(pattern => pattern.test(name));

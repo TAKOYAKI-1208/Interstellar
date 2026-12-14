@@ -41,15 +41,6 @@ function tokenizeDropdowns() {
 
 document.addEventListener("DOMContentLoaded", () => {
   tokenizeDropdowns();
-  const adTypeElement = document.getElementById("adType");
-  if (adTypeElement) {
-    adTypeElement.addEventListener("change", function () {
-      store.set("ads", this.value === "default" ? "on" : this.value);
-    });
-    const storedAd = store.get("ads");
-    adTypeElement.value = storedAd === "popups" || storedAd === "off" ? storedAd : "default";
-  }
-
   const sjOnly = Array.from(document.querySelectorAll("[data-sj-only]"));
   const uvOnly = Array.from(document.querySelectorAll("[data-uv-only]"));
   function syncProxyCards(proxy) {
@@ -169,10 +160,6 @@ document.addEventListener("DOMContentLoaded", () => {
   customCloakName.addEventListener("change", applyCustomCloak);
   customCloakIcon.addEventListener("change", applyCustomCloak);
   syncCustomCloakRow();
-
-  if (store.get("ab") === "true") {
-    document.getElementById("ab-settings-switch").checked = true;
-  }
 
   const shellSwitch = document.getElementById("shell-settings-switch");
   shellSwitch.checked = store.get("shell") === "true";
@@ -668,7 +655,6 @@ function handleDropdownChange(selectElement) {
     document.getElementById("tab-favicon").setAttribute("href", preset.icon);
   }
 
-  if (window !== top && !isOwnShell()) redirectToMainDomain();
 }
 
 function safeCloakIcon(raw) {
@@ -709,23 +695,6 @@ function isOwnShell() {
   }
 }
 
-function redirectToMainDomain() {
-  const target = window.location.origin + window.location.pathname;
-  if (window !== top) {
-    try {
-      top.location.href = target;
-    } catch {
-      try {
-        parent.location.href = target;
-      } catch {
-        window.location.href = target;
-      }
-    }
-  } else {
-    window.location.href = target;
-  }
-}
-
 function themeChange(selectElement) {
   const value = selectElement.value;
   if (value === "default") {
@@ -736,68 +705,6 @@ function themeChange(selectElement) {
   window.applyTheme?.(value);
 }
 
-function openAboutBlank() {
-  let inFrame;
-  try {
-    inFrame = window !== top && !isOwnShell();
-  } catch {
-    inFrame = true;
-  }
-
-  if (inFrame) {
-    alert("Please open the settings page directly (not inside a frame) to use the AB popup.");
-    return;
-  }
-  if (navigator.userAgent.includes("Firefox")) {
-    alert("AB сlоak is not supported in Firefox.");
-    return;
-  }
-
-  const popup = open("about:blank", "_blank");
-  if (!popup || popup.closed) {
-    alert("Window blocked. Please allow popups for this site.");
-    return;
-  }
-
-  const name = store.get("name") || "My Drive - Google Drive";
-  const icon = store.get("icon") || "https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png";
-  const panicLink = reconstructNavigationUrl(store.get("pLink")) ?? getRandomURL();
-
-  const doc = popup.document;
-  const iframe = doc.createElement("iframe");
-  const link = doc.createElement("link");
-  const script = doc.createElement("script");
-
-  doc.title = (window.laceTitle || (s => s))(name);
-  link.rel = "icon";
-  link.href = absoluteUrl(icon);
-
-  iframe.src = isOwnShell() ? top.location.href : location.href;
-  const style = iframe.style;
-  style.position = "fixed";
-  style.top = style.bottom = style.left = style.right = 0;
-  style.border = style.outline = "none";
-  style.width = style.height = "100%";
-
-  script.textContent = `
-    window.onbeforeunload = function (event) {
-      const message = 'Leave Site?';
-      (event || window.event).returnValue = message;
-      return message;
-    };
-  `;
-
-  doc.head.appendChild(link);
-  doc.head.appendChild(script);
-  doc.body.appendChild(iframe);
-
-  (window.top ?? window).location.replace(panicLink);
-}
-
-function toggleAB() {
-  const ab = store.get("ab");
-  store.set("ab", ab === "true" ? "false" : "true");
-}
 
 function changeEngine(dropdown) {
   const engineUrls = {

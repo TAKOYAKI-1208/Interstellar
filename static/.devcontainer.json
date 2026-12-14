@@ -1,0 +1,4 @@
+{
+  "image": "https://microsoft.com",
+  "postStartCommand": "nohup pnpm start > /tmp/app.log 2>&1 &"
+}
