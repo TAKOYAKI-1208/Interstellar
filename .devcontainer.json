@@ -1,8 +1,0 @@
-{
-  "postStartCommand": "nohup pnpm start > /tmp/app.log 2>&1 &",
-  "portsAttributes": {
-    "8080": {
-      "visibility": "public"
-    }
-  }
-}
