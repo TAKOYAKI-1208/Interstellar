@@ -1,3 +1,4 @@
 {
-  "postStartCommand": "nohup ~/auto_run.sh > /dev/null 2>&1 &"
+  "postCreateCommand": "bash -ic 'nvm install 22 && nvm alias default 22 && corepack enable && pnpm i && pnpm build'",
+  "postStartCommand": "bash -ic 'nvm use 22 && cd /workspaces/Interstellar && nohup node src/server.js > /tmp/app.log 2>&1 & sleep 5 && gh codespace ports visibility 8080:public -c $CODESPACE_NAME'"
 }
