@@ -1,4 +1,4 @@
 {
-  "postCreateCommand": "bash -ic 'nvm install 22 && nvm alias default 22 && corepack enable && pnpm i && pnpm build'",
-  "postStartCommand": "bash -ic 'nvm use 22 && cd /workspaces/Interstellar && nohup node src/server.js > /tmp/app.log 2>&1 & sleep 5 && gh codespace ports visibility 8080:public -c $CODESPACE_NAME'"
+  "postCreateCommand": "export NVM_DIR=\"$HOME/.nvm\" && [ -s \"$NVM_DIR/nvm.sh\" ] && . \"$NVM_DIR/nvm.sh\" && nvm install 22 && nvm alias default 22 && corepack enable && pnpm i && pnpm build",
+  "postStartCommand": "export NVM_DIR=\"$HOME/.nvm\" && [ -s \"$NVM_DIR/nvm.sh\" ] && . \"$NVM_DIR/nvm.sh\" && nvm use 22 && cd /workspaces/Interstellar && nohup node src/server.js > /tmp/app.log 2>&1 & sleep 5 && gh codespace ports visibility 8080:public -c $CODESPACE_NAME"
 }
